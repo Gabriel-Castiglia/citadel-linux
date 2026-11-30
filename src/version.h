@@ -15,8 +15,8 @@
 
 #define CITADEL_VER_MAJOR    1
 #define CITADEL_VER_MINOR    4
-#define CITADEL_VER_PATCH    1
-#define CITADEL_VERSION_STR  "1.4.1"
+#define CITADEL_VER_PATCH    2
+#define CITADEL_VERSION_STR  "1.4.2"
 #define CITADEL_DATE_STR     "2026-11-30"
 #define CITADEL_REPO_STR     "github.com/Gabriel-Castiglia/citadel-linux"
 

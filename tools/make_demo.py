@@ -1,7 +1,9 @@
 """
 Citadel -- writes the demonstration data the screenshots show: three conversations and two
 memories in English, Spanish or Japanese, in the folder layout of --data (data/conversations,
-data/memories, config/settings.ini). Nothing of the computer it runs on goes into them.
+data/memories, config/settings.ini), and shot.json with the state Ollama is shown in (its models,
+the one loaded) and the memory the model drafts after /save, so the pictures need no Ollama.
+Nothing of the computer it runs on goes into them.
 Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
 Date: November 30, 2026
 SPDX-License-Identifier: GPL-2.0-only
@@ -33,6 +35,11 @@ TEXT = {
         "a4": "`make check` ejecuta las pruebas.",
         "mem1": ("python-style.md", "How I like Python code: style and tools",
                  "# Python style\n_Updated: 2026-11-28 | Model: qwen3-8b-32k:latest_\n\n- Type hints on public functions.\n- f-strings, never `%`.\n- Tests with pytest.\n"),
+        "draft": ("sorting-names-python.md", "Sorting names in Python: str.casefold as the key",
+                  "# Sorting names in Python\n_Updated: 2026-11-29 | Model: qwen3-8b-32k:latest_\n\n"
+                  "- `sorted(names, key=str.casefold)` sorts ignoring upper and lower case and returns a new list.\n"
+                  "- `names.sort(key=str.casefold)` sorts the same list in place.\n"
+                  "- `casefold()` handles letters such as the German ß better than `lower()`.\n"),
         "mem2": ("kyoto-trip.md", "Kyoto trip in March: dates and bookings",
                  "# Kyoto trip\n_Updated: 2026-11-26 | Model: qwen3-8b-32k:latest_\n\n- March 3 to 9.\n- Hotel near Kyoto station.\n"),
     },
@@ -53,6 +60,11 @@ TEXT = {
         "a4": "`make check` runs the tests.",
         "mem1": ("estilo-python.md", "Cómo me gusta el código Python: estilo y herramientas",
                  "# Estilo Python\n_Updated: 2026-11-28 | Model: qwen3-8b-32k:latest_\n\n- Anotaciones de tipo en las funciones públicas.\n- f-strings, nunca `%`.\n- Pruebas con pytest.\n"),
+        "draft": ("ordenar-nombres-python.md", "Ordenar nombres en Python: str.casefold como clave",
+                  "# Ordenar nombres en Python\n_Updated: 2026-11-29 | Model: qwen3-8b-32k:latest_\n\n"
+                  "- `sorted(nombres, key=str.casefold)` ordena sin distinguir mayúsculas y minúsculas y devuelve una lista nueva.\n"
+                  "- `nombres.sort(key=str.casefold)` ordena la misma lista.\n"
+                  "- `casefold()` trata mejor que `lower()` letras como la ß alemana.\n"),
         "mem2": ("viaje-kioto.md", "Viaje a Kioto en marzo: fechas y reservas",
                  "# Viaje a Kioto\n_Updated: 2026-11-26 | Model: qwen3-8b-32k:latest_\n\n- Del 3 al 9 de marzo.\n- Hotel cerca de la estación.\n"),
     },
@@ -73,12 +85,18 @@ TEXT = {
         "a4": "`make check` runs the tests.",
         "mem1": ("python-style.md", "Python コードの好み: スタイルとツール",
                  "# Python のスタイル\n_Updated: 2026-11-28 | Model: qwen3-8b-32k:latest_\n\n- 公開関数には型ヒント。\n- f-string を使い、`%` は使わない。\n- テストは pytest。\n"),
+        "draft": ("python-sort-names.md", "Python で名前を並べ替える: キーに str.casefold",
+                  "# Python で名前を並べ替える\n_Updated: 2026-11-29 | Model: qwen3-8b-32k:latest_\n\n"
+                  "- `sorted(names, key=str.casefold)` は大文字と小文字を区別せずに並べ替え、新しいリストを返す。\n"
+                  "- `names.sort(key=str.casefold)` は元のリストを並べ替える。\n"
+                  "- `casefold()` はドイツ語の ß のような文字を `lower()` よりうまく扱う。\n"),
         "mem2": ("kyoto-trip.md", "3 月の京都旅行: 日程と予約",
                  "# 京都旅行\n_Updated: 2026-11-26 | Model: qwen3-8b-32k:latest_\n\n- 3 月 3 日から 9 日。\n- 京都駅近くのホテル。\n"),
     },
 }
 
 MODEL = "qwen3-8b-32k:latest"
+MODELS = [MODEL, "gemma3:12b"]          # what the status line and the model list show
 
 
 def message(i, role, content, date, **extra):
@@ -110,6 +128,9 @@ def main():
         (mem / file).write_text(body, encoding="utf-8")
         index.append(f"`{file}` — {topic}")
     (mem / "_index.md").write_text("\n".join(index) + "\n", encoding="utf-8")
+    file, topic, body = t["draft"]
+    shot = {"models": MODELS, "loaded": MODEL, "draft": {"file": file, "index": topic, "content": body}}
+    (root / "shot.json").write_text(json.dumps(shot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if "--empty" in sys.argv:
         return
     day = "2026-11-29T"

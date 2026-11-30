@@ -7,10 +7,11 @@
 
 <p align="center"><img src="docs/images/chat_dark_en.png" width="560" alt="A conversation in Citadel, dark theme"></p>
 
-Gabriel Castiglia · version 1.4.1 · GPL-2.0-only
+Gabriel Castiglia · November 30, 2026 · version 1.4.2 · GPL-2.0-only
 
-> **64-bit Linux with GTK 4.12 or later**: Debian 13, Ubuntu 24.04, Linux Mint 22 or newer. Any desktop, on Wayland
-> and on X11. [Ollama](https://ollama.com) runs the models.
+> **Made for 64-bit Linux with GTK 4.14 or later**: Debian 13, Ubuntu 24.04, Linux Mint 22 or newer, under any
+> desktop, on Wayland and on X11. Tested on Linux Mint 22.3 with Cinnamon (X11) and on Weston (Wayland).
+> [Ollama](https://ollama.com) runs the models.
 
 Citadel is a chat window for the language models that [Ollama](https://ollama.com) runs on the same computer. Nothing
 you write leaves the computer: the app only talks to Ollama at `127.0.0.1:11434`, unless you choose to reach Ollama on
@@ -62,7 +63,7 @@ your saved memories.
    installer of your desktop, or:
 
    ```sh
-   sudo apt install ./citadel_1.4.1_amd64.deb
+   sudo apt install ./citadel_1.4.2_amd64.deb
    ```
 
    Citadel appears in the applications menu (Accessories) and as the command `citadel`. It starts in the language of
@@ -80,7 +81,10 @@ one of the author's two keys); a package without a valid signature is deleted an
 being written, Citadel first asks whether to wait for it or stop it, so it is saved in its conversation. The signature
 is checked again right before the installation, which asks for the administrator password (`pkexec`); then Citadel
 closes, the new version opens, and the text being typed, its attachments and the open conversation come back. A
-notice at the top of the window says "Citadel was updated to version …".
+notice at the top of the window says "Citadel was updated to version …". If the password is not given or the
+installation fails, a message says "Citadel … was not installed; this is still version …" and Citadel goes on
+as it was. A release that has no package for this computer offers Open the page or Later instead, to download it by
+hand.
 
 <p align="center"><img src="docs/images/update_en.png" width="380" alt="The question about a new version"></p>
 
@@ -92,7 +96,7 @@ Type in the box at the bottom and press Enter to send. Shift+Enter (or Alt+Enter
 as it is written, rendered as Markdown: headings, lists, tables, quotes, bold, inline code, links, and code blocks in a
 monospaced box with their own Copy button. A link opens in the web browser, and pointing at it shows its address. The
 text of an answer can be selected with the mouse. Under each answer are a Copy button for the whole answer, the model,
-its speed in tokens per second and the seconds it took.
+its speed in tokens per second, the seconds it took and, if Reason was on, "reasoned".
 
 Citadel opens one window at a time: starting it again (from the menu, for example) brings the open window to the
 front. The window opens with the size it had when it was closed, maximized if it was maximized.
@@ -198,7 +202,7 @@ The Settings button at the bottom of the sidebar (or Ctrl+,) opens a window with
 
 | Tab | What it holds |
 |---|---|
-| Memories | The memory folder (Choose…, or Default to go back to `~/.local/share/citadel/memories`), the list of memories with their index lines, Open folder, Show in the file manager for each memory, and Delete, which asks first and removes the file and its index line. |
+| Memories | The memory folder (Choose…, or Default to go back to `~/.local/share/citadel/memories`), the list of memories with their index lines, Refresh (reads the folder again), Open folder, Show in the file manager for each memory, and Delete, which asks first and removes the file and its index line. |
 | Rules | The rules sent at the start of every request, editable. Save (Ctrl+S) writes them; Revert discards the changes; Restore defaults puts back the original rules. |
 | Ollama | Where Ollama runs: on this computer (127.0.0.1:11434), or on another one through SSH. Apply and test connects at once and lists the models found. |
 | Appearance | The interface language, As the system, Light or Dark, and the colour of the buttons and the icon. |
@@ -240,7 +244,7 @@ the icon inside Citadel's windows; green is the original. The applications menu 
 
 ## About
 
-The ⓘ button at the bottom of the sidebar, next to Settings, opens About Citadel: the version, the author, the license
+The ⓘ button at the bottom of the sidebar, next to Settings, opens About Citadel: the version, the author, the licence
 and the addresses of the repositories, which open in the browser. View license opens the text of the GPL version 2
 that the system keeps, Check for updates looks for a new version at once, and Close closes the window.
 
@@ -356,12 +360,13 @@ make check      # the self-test and the source audit
 make deb        # out/citadel_<version>_amd64.deb (needs dpkg-dev)
 ```
 
-`make shots` draws the pictures of this README from demonstration data (`tools/make_demo.py`) on a virtual screen
-(needs Xvfb and Ollama with a model), and `make guides` writes the user guides in `docs/` from the three READMEs (needs
+`make shots` draws the pictures of this README from demonstration data (`tools/make_demo.py`, which also gives the
+state of Ollama they show) on a virtual screen (needs Xvfb, not Ollama), and `make guides` writes the user guides in `docs/` from the three READMEs (needs
 python3-docx and LibreOffice). The version is set in one place, `src/version.h`.
 
 Tested with: Linux Mint 22.3 (kernel 6.8), GCC 13.3, GTK 4.14.5, Ollama 0.40.19 with qwen3:0.6b and smollm2:135m, on the
-Cinnamon 6.6 desktop (X11), on a virtual X11 screen (Xvfb) and on Weston 13 (Wayland). GNOME and KDE will be tested
+Cinnamon 6.6 desktop (X11), on a virtual X11 screen (Xvfb) and on Weston 13 (Wayland). The tests used those two small
+models, so they run fast; qwen3:8b, recommended above, was not among them. Debian, Ubuntu, GNOME and KDE will be tested
 later.
 
 ## Checks
@@ -371,21 +376,22 @@ later.
   encodings of attachments, conversations written and read back (also one written by the Windows version), the search,
   the Markdown export (against the expected file), the memory folder, what goes to the model, versions, releases and
   the author's signature.
-- `make check-ollama MODEL=<name>` adds the main features end to end against Ollama: the models, an answer with Reason
+- `make check-ollama MODEL=<name>` adds end-to-end checks of the main features against Ollama: the models, an answer with Reason
   off and with Reason on, Stop, `/save` (file, index line, no byte order mark) and `/mem`.
 - `sh tools/check_window.sh x11|wayland <model>` starts the real window on a private screen, types a question, sends it
   with Enter and waits for the streamed answer to be saved.
 - `tools/audit_sources.py` checks the licence headers, English comments, line endings, the version in one place, the
   three languages of every text, and that there is no dead code.
 - `citadel --shot=FILE.png` draws a window into a picture (`--window=main|settings|about|save|update`, `--tab=0..3`,
-  `--lang`, `--theme`, `--accent`, `--size=WxH`, `--search=TEXT`), with the folder of `--data` shown as the default
-  one; `--memory-folder DIR` uses another memory folder for one run.
+  `--lang`, `--theme`, `--accent`, `--size=WxH`, `--search=TEXT`, `--model=NAME`), with the folder of `--data` shown as
+  the default one and the state of Ollama given by the `shot.json` in it; `--memory-folder DIR` uses another memory
+  folder for one run.
 
-## License
+## Licence
 
 Copyright (C) 2026 Gabriel Castiglia. Citadel is free software: you can redistribute it and/or modify it under the
 terms of the GNU General Public License, version 2 only (GPL-2.0-only), as published by the Free Software Foundation.
 It is distributed WITHOUT ANY WARRANTY. See [`LICENSE`](LICENSE) for the full text.
 
-Citadel uses [Ollama](https://ollama.com) (MIT license) to run the models, which are downloaded separately under their
-own licenses.
+Citadel uses [Ollama](https://ollama.com) (MIT licence) to run the models, which are downloaded separately under their
+own licences.

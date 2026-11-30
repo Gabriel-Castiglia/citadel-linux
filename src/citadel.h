@@ -240,6 +240,7 @@ extern void (*uiToast)(const char* text);
 
 void chatStart(gboolean loadSaved);
 void chatRefreshStatus(void);
+void chatFixState(char** models, const char* loaded);
 const char* chatModel(void);
 void chatSetModel(const char* name);
 void chatSetReason(gboolean on);

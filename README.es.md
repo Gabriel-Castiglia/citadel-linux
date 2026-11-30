@@ -7,10 +7,11 @@
 
 <p align="center"><img src="docs/images/chat_dark_es.png" width="560" alt="Una conversación en Citadel, tema oscuro"></p>
 
-Gabriel Castiglia · versión 1.4.1 · GPL-2.0-only
+Gabriel Castiglia · 30 de noviembre de 2026 · versión 1.4.2 · GPL-2.0-only
 
-> **Linux de 64 bits con GTK 4.12 o posterior**: Debian 13, Ubuntu 24.04, Linux Mint 22 o más nuevos. Cualquier
-> escritorio, en Wayland y en X11. [Ollama](https://ollama.com) ejecuta los modelos.
+> **Hecho para Linux de 64 bits con GTK 4.14 o posterior**: Debian 13, Ubuntu 24.04, Linux Mint 22 o más nuevos, con
+> cualquier escritorio, en Wayland y en X11. Probado en Linux Mint 22.3 con Cinnamon (X11) y en Weston (Wayland).
+> [Ollama](https://ollama.com) ejecuta los modelos.
 
 Citadel es una ventana de chat para los modelos de lenguaje que [Ollama](https://ollama.com) ejecuta en la misma
 computadora. Nada de lo que escribes sale de ella: la app solo habla con Ollama en `127.0.0.1:11434`, salvo que elijas
@@ -65,7 +66,7 @@ pides, una de tus memorias guardadas.
    software de tu escritorio, o:
 
    ```sh
-   sudo apt install ./citadel_1.4.1_amd64.deb
+   sudo apt install ./citadel_1.4.2_amd64.deb
    ```
 
    Citadel aparece en el menú de aplicaciones (Accesorios) y como el comando `citadel`. Arranca en el idioma del
@@ -83,7 +84,10 @@ página de la versión) o Más tarde. Actualizar ahora hace el resto solo: desca
 nunca se instala. Si hay una respuesta en curso, Citadel pregunta antes si esperarla o detenerla, así queda guardada en
 su conversación. La firma se comprueba otra vez justo antes de instalar, lo que pide la contraseña de administrador
 (`pkexec`); después Citadel se cierra, se abre la versión nueva y vuelven el texto que estabas escribiendo, sus adjuntos
-y la conversación abierta. Un aviso arriba de la ventana dice «Citadel se actualizó a la versión …».
+y la conversación abierta. Un aviso arriba de la ventana dice «Citadel se actualizó a la versión …». Si no se da la
+contraseña o la instalación falla, un mensaje dice «Citadel … no se instaló; sigue la versión …» y Citadel sigue como
+estaba. Una versión que no trae paquete para esta computadora ofrece en cambio Abrir la página o Más tarde, para
+descargarla a mano.
 
 <p align="center"><img src="docs/images/update_es.png" width="380" alt="La pregunta por una versión nueva"></p>
 
@@ -95,8 +99,8 @@ Escribe en el cuadro de abajo y pulsa Enter para enviar. Shift+Enter (o Alt+Ente
 respuesta aparece a medida que se escribe, en Markdown: títulos, listas, tablas, citas, negrita, código en línea,
 enlaces y bloques de código en un recuadro monoespaciado con su propio botón Copiar. Un enlace se abre en el navegador,
 y al pasar el puntero muestra su dirección. El texto de una respuesta se puede seleccionar con el ratón. Debajo de cada
-respuesta están el botón Copiar de la respuesta entera, el modelo, su velocidad en tokens por segundo y los segundos que
-tardó.
+respuesta están el botón Copiar de la respuesta entera, el modelo, su velocidad en tokens por segundo, los segundos que
+tardó y, si Razonar estaba activo, «razonado».
 
 Citadel abre una sola ventana: abrirlo otra vez (desde el menú, por ejemplo) trae al frente la ventana abierta. La
 ventana se abre con el tamaño que tenía al cerrarse, maximizada si lo estaba.
@@ -205,7 +209,7 @@ El botón Ajustes al pie de la barra lateral (o Ctrl+,) abre una ventana con cua
 
 | Pestaña | Qué contiene |
 |---|---|
-| Memorias | La carpeta de memorias (Elegir…, o Por defecto para volver a `~/.local/share/citadel/memories`), la lista de memorias con sus líneas del índice, Abrir carpeta, Mostrar en el gestor de archivos para cada memoria, y Eliminar, que pregunta antes y borra el archivo y su línea del índice. |
+| Memorias | La carpeta de memorias (Elegir…, o Por defecto para volver a `~/.local/share/citadel/memories`), la lista de memorias con sus líneas del índice, Actualizar (vuelve a leer la carpeta), Abrir carpeta, Mostrar en el gestor de archivos para cada memoria, y Eliminar, que pregunta antes y borra el archivo y su línea del índice. |
 | Reglas | Las reglas que van al principio de cada consulta, editables. Guardar (Ctrl+S) las escribe; Descartar cambios los descarta; Restaurar las originales vuelve a las reglas de fábrica. |
 | Ollama | Dónde corre Ollama: en esta computadora (127.0.0.1:11434) o en otra por SSH. Aplicar y probar conecta en el momento y lista los modelos encontrados. |
 | Apariencia | El idioma de la interfaz, Como el sistema, Claro u Oscuro, y el color de los botones y del ícono. |
@@ -328,7 +332,7 @@ falla, como en cualquier cliente SSH. Si la conexión se corta, Citadel la abre 
 | Reglas | `~/.config/citadel/rules.md` |
 | Conversaciones | `~/.local/share/citadel/conversations/`, un archivo JSON cada una |
 | Memorias (carpeta por defecto) | `~/.local/share/citadel/memories/`, con `_index.md` |
-| Registro de errores, si algo falla | `~/.local/state/citadel/citadel.log`; pasados 512 KB pasa a `citadel.old.log` |
+| Registro de errores, si algo falla | `~/.local/state/citadel/citadel.log`; al superar 512 KB se renombra `citadel.old.log` |
 
 Las conversaciones son JSON comunes en el mismo formato que las versiones para Windows y macOS, así se pueden copiar
 entre las tres.
@@ -364,13 +368,14 @@ make check      # la autoprueba y la auditoría del código
 make deb        # out/citadel_<versión>_amd64.deb (necesita dpkg-dev)
 ```
 
-`make shots` dibuja las imágenes de este README a partir de datos de demostración (`tools/make_demo.py`) en una pantalla
-virtual (necesita Xvfb y Ollama con un modelo), y `make guides` escribe las guías de usuario en `docs/` a partir de los
+`make shots` dibuja las imágenes de este README a partir de datos de demostración (`tools/make_demo.py`, que también da
+el estado de Ollama que muestran) en una pantalla virtual (necesita Xvfb, no Ollama), y `make guides` escribe las guías de usuario en `docs/` a partir de los
 tres README (necesita python3-docx y LibreOffice). La versión se fija en un solo lugar, `src/version.h`.
 
 Probado con: Linux Mint 22.3 (núcleo 6.8), GCC 13.3, GTK 4.14.5, Ollama 0.40.19 con qwen3:0.6b y smollm2:135m, en el
-escritorio Cinnamon 6.6 (X11), en una pantalla X11 virtual (Xvfb) y en Weston 13 (Wayland). GNOME y KDE se probarán más
-adelante.
+escritorio Cinnamon 6.6 (X11), en una pantalla X11 virtual (Xvfb) y en Weston 13 (Wayland). Las pruebas usaron esos dos
+modelos chicos, para que sean rápidas; qwen3:8b, el recomendado arriba, no estuvo entre ellos. Debian, Ubuntu, GNOME y
+KDE se probarán más adelante.
 
 ## Pruebas
 
@@ -379,16 +384,17 @@ adelante.
   respuesta, las codificaciones de los adjuntos, las conversaciones escritas y releídas (también una escrita por la
   versión para Windows), la búsqueda, la exportación a Markdown (contra el archivo esperado), la carpeta de memorias, lo
   que va al modelo, las versiones, las publicaciones y la firma del autor.
-- `make check-ollama MODEL=<nombre>` agrega las funciones principales de punta a punta contra Ollama: los modelos, una
-  respuesta sin Razonar y con Razonar, Detener, `/save` (archivo, línea del índice, sin marca de orden de bytes) y
-  `/mem`.
+- `make check-ollama MODEL=<nombre>` agrega pruebas de punta a punta de las funciones principales contra Ollama: los
+  modelos, una respuesta sin Razonar y con Razonar, Detener, `/save` (archivo, línea del índice, sin marca de orden de
+  bytes) y `/mem`.
 - `sh tools/check_window.sh x11|wayland <modelo>` abre la ventana real en una pantalla privada, escribe una pregunta, la
   envía con Enter y espera a que se guarde la respuesta.
 - `tools/audit_sources.py` revisa las cabeceras de licencia, los comentarios en inglés, los fines de línea, la versión en
   un solo lugar, los tres idiomas de cada texto, y que no haya código muerto.
 - `citadel --shot=ARCHIVO.png` dibuja una ventana en una imagen (`--window=main|settings|about|save|update`,
-  `--tab=0..3`, `--lang`, `--theme`, `--accent`, `--size=AxA`, `--search=TEXTO`), con la carpeta de `--data` mostrada
-  como la predeterminada; `--memory-folder DIR` usa otra carpeta de memorias por una vez.
+  `--tab=0..3`, `--lang`, `--theme`, `--accent`, `--size=ANCHOxALTO`, `--search=TEXTO`, `--model=NOMBRE`), con la
+  carpeta de `--data` mostrada como la predeterminada y el estado de Ollama que da el `shot.json` de esa carpeta;
+  `--memory-folder DIR` usa otra carpeta de memorias por una vez.
 
 ## Licencia
 

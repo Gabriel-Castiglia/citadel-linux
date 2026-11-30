@@ -10,6 +10,8 @@ citadel \- chat with local language models served by Ollama
 .br
 .B citadel \-\-selftest\fR=\fILOG\fR [\fB\-\-ollama\fR [\fB\-\-model\fR=\fINAME\fR]]
 .br
+.B citadel \-\-shot\fR=\fIFILE.png\fR [\fB\-\-data\fR \fIDIR\fR] [\fIOPTION\fR...]
+.br
 .B citadel \-\-help\fR | \fB\-\-version
 .SH DESCRIPTION
 Citadel opens its window: a chat with the language models that
@@ -17,7 +19,10 @@ Citadel opens its window: a chat with the language models that
 runs on this computer, at 127.0.0.1:11434, or on another computer of the user's reached through
 an SSH tunnel. Answers are written as they arrive and rendered as Markdown. Conversations,
 rules, memories and settings are plain files in the user's folders; nothing is sent to a
-cloud service. Only one Citadel runs at a time: starting it again brings the open window to
+cloud service. Once a day Citadel asks GitHub for its latest release, sending only its version;
+a new version is installed (through
+.BR pkexec (1))
+only when its package carries the author's signature. Only one Citadel runs at a time: starting it again brings the open window to
 the front.
 .SH OPTIONS
 .TP
@@ -38,7 +43,7 @@ updates without a window, with throw-away data in a temporary folder, and writes
 .IR LOG .
 The exit code is the number of failures.
 .B \-\-ollama
-adds the main features end to end against Ollama (the models, an answer with Reason off and on,
+adds end-to-end checks of the main features against Ollama (the models, an answer with Reason off and on,
 Stop, /save and /mem), with the model given by
 .BR \-\-model = \fINAME
 or the first one Ollama lists.
@@ -50,12 +55,16 @@ Draws a window into a picture and exits, without writing the settings; with
 .BR \-\-lang = en|es|ja ,
 .BR \-\-theme = system|light|dark ,
 .BR \-\-accent = \fINAME ,
-.BR \-\-size = \fIW\fBx\fIH
+.BR \-\-size = \fIW\fBx\fIH ,
+.BR \-\-search = \fITEXT
 and
-.BR \-\-search = \fITEXT .
+.BR \-\-model = \fINAME .
 The paths inside the folder of
 .B \-\-data
-are shown as the default ones.
+are shown as the default ones, and a
+.I shot.json
+there gives the state of Ollama shown (its models, the one loaded and the memory drafted after
+/save), so no Ollama is needed.
 .TP
 .B \-\-version
 Prints the version.
@@ -71,7 +80,7 @@ The preferences; deleting it while Citadel is closed resets them.
 The rules sent at the start of every request.
 .TP
 .I ~/.local/share/citadel/conversations/
-One JSON file per conversation, in the same format as the Windows and Mac versions.
+One JSON file per conversation, in the same format as the Windows and macOS versions.
 .TP
 .I ~/.local/share/citadel/memories/
 The default memory folder, with its

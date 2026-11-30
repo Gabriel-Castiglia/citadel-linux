@@ -28,6 +28,7 @@ static GCancellable* gDraftCancel;
 static Conversation* gAnswering;        /* the conversation whose answer is being written */
 static gboolean gAnsweringDeleted;      /* deleted meanwhile: freed when its answer ends */
 static gboolean gRefreshing;
+static gboolean gFixed;                 /* screenshots: the state is given and Ollama is never asked */
 static int gPendingShows;
 static GTimer* gWatch;
 static guint gTicker;
@@ -200,6 +201,7 @@ static void gotShow(Reply* r, gpointer d)
 static void gotTags(Reply* r, gpointer d)
 {
 	(void)d;
+	if (gFixed) { gRefreshing = FALSE; return; }
 	if (r->error)
 	{
 		gChat.reachable = 0;
@@ -238,9 +240,26 @@ static void gotTags(Reply* r, gpointer d)
  * Ollama (or SSH computer) does not pile up a request every time the timer ticks. */
 void chatRefreshStatus(void)
 {
-	if (gRefreshing) return;
+	if (gRefreshing || gFixed) return;
 	gRefreshing = TRUE;
 	ollamaGet("api/tags", gotTags, NULL);
+}
+
+/* Screenshots: the models Ollama has, the one loaded and all able to reason, given instead of
+ * asked, so the pictures show a connected Ollama without one running. */
+void chatFixState(char** models, const char* loaded)
+{
+	gFixed = TRUE;
+	gChat.reachable = 1;
+	g_ptr_array_set_size(gChat.models, 0);
+	for (int i = 0; models && models[i]; i++)
+	{
+		g_ptr_array_add(gChat.models, g_strdup(models[i]));
+		g_hash_table_replace(gChat.reasoning, g_strdup(models[i]), GINT_TO_POINTER(2));
+	}
+	g_ptr_array_set_size(gChat.loaded, 0);
+	if (loaded) g_ptr_array_add(gChat.loaded, g_strdup(loaded));
+	changed();
 }
 
 static gboolean poller(gpointer d)

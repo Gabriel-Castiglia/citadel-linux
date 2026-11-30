@@ -220,11 +220,13 @@ static void usage(FILE* f)
 		"  --ollama              with --selftest: also chat with Ollama end to end, with\n"
 		"                        --model=NAME (a model Ollama has) and the memories in a\n"
 		"                        temporary folder\n"
-		"  --memory-folder DIR   use DIR as the memory folder\n"
+		"  --memory-folder DIR   use DIR as the memory folder for this run, whatever the\n"
+		"                        settings say\n"
 		"  --shot=FILE.png       draw a window into a picture and exit; with\n"
 		"                        --window=main|settings|about|save|update, --tab=0..3,\n"
 		"                        --lang=en|es|ja, --theme=system|light|dark, --accent=NAME,\n"
-		"                        --size=WxH and --search=TEXT\n"
+		"                        --size=WxH, --search=TEXT and --model=NAME; a shot.json in\n"
+		"                        the folder of --data gives the state of Ollama shown\n"
 		"  --version             print the version\n"
 		"  --help                print this help\n");
 }
@@ -304,6 +306,46 @@ static gboolean takeShot(gpointer data)
 
 static void answerNothing(int choice, gpointer data) { (void)choice; (void)data; }
 
+static MemoryDraft* gShotDraft;         /* the memory preview of the pictures, from shot.json */
+
+static char* member(JsonObject* o, const char* k)
+{
+	return o && json_object_has_member(o, k) ? g_strdup(json_object_get_string_member(o, k)) : NULL;
+}
+
+/* The state the pictures show, from shot.json in the folder of --data (tools/make_demo.py writes
+ * it): the models Ollama has, the one loaded and the memory the model drafts after /save. With it
+ * the pictures need no Ollama and do not depend on what a model happens to write. */
+static void loadShotState(void)
+{
+	char* file = gShotRoot ? g_build_filename(gShotRoot, "shot.json", NULL) : NULL;
+	JsonParser* p = json_parser_new();
+
+	if (file && json_parser_load_from_file(p, file, NULL) && JSON_NODE_HOLDS_OBJECT(json_parser_get_root(p)))
+	{
+		JsonObject* o = json_node_get_object(json_parser_get_root(p));
+		JsonArray* a = json_object_has_member(o, "models") ? json_object_get_array_member(o, "models") : NULL;
+		JsonObject* d = json_object_has_member(o, "draft") ? json_object_get_object_member(o, "draft") : NULL;
+		GPtrArray* models = g_ptr_array_new_with_free_func(g_free);
+		char* loaded = member(o, "loaded");
+
+		for (guint i = 0; a && i < json_array_get_length(a); i++) g_ptr_array_add(models, g_strdup(json_array_get_string_element(a, i)));
+		g_ptr_array_add(models, NULL);
+		chatFixState((char**)models->pdata, loaded);
+		g_ptr_array_unref(models);
+		g_free(loaded);
+		if (d)
+		{
+			gShotDraft = g_new0(MemoryDraft, 1);
+			gShotDraft->file = member(d, "file");
+			gShotDraft->indexLine = member(d, "index");
+			gShotDraft->content = member(d, "content");
+		}
+	}
+	g_object_unref(p);
+	g_free(file);
+}
+
 /* The memory preview waits for the model's draft; the picture is taken once it is open. */
 static gboolean shotWhenReady(gpointer data)
 {
@@ -335,7 +377,8 @@ static gboolean openForShot(gpointer data)
 	}
 	else if (!strcmp(w, "save"))
 	{
-		chatDraftMemory();
+		if (gShotDraft && uiDraftReady) { uiDraftReady(gShotDraft); gShotDraft = NULL; }
+		else chatDraftMemory();
 		g_timeout_add(250, shotWhenReady, NULL);
 		return G_SOURCE_REMOVE;
 	}
@@ -358,14 +401,15 @@ static void onActivate(GApplication* app, gpointer data)
 	themeInit();
 	refreshTheme();
 	chatStart(TRUE);
-	if (!gArgs.shot) restoreDraft();
+	if (gArgs.shot) loadShotState();
+	else restoreDraft();
 	buildWindow();
 	if (gArgs.shot)
 	{
 		int w, h;
 		if (gArgs.size && sscanf(gArgs.size, "%dx%d", &w, &h) == 2) gtk_window_set_default_size(gWin, w, h);
 		gtk_window_present(gWin);
-		/* time for the first look at Ollama, so the status line is the real one */
+		/* time for the first look at Ollama (or the state of shot.json) to reach the status line */
 		g_timeout_add(1500, openForShot, NULL);
 		return;
 	}

@@ -2,6 +2,12 @@
 
 **English** · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
+## 1.4.2 — 2026-11-30
+
+- Documentation, guides and screenshots: the user guides now show the subheadings, the numbered lists and the address
+  of the macOS version; the screenshots show a connected Ollama and a well-written memory without needing Ollama; the
+  READMEs, the manual page and the AppStream data were completed and corrected.
+
 ## 1.4.1 — 2026-11-30
 
 - Deleting a memory left the Windows line ends of a memory index edited by hand; it is now written with LF line
@@ -11,7 +17,7 @@
 
 The first version for Linux, with the features of Citadel 1.4.0 for Windows.
 
-- **GTK 4**, on Wayland and on X11, under any desktop; light, dark or as-the-system theme (read from the desktop's
+- **GTK 4**, on Wayland and on X11, made for any desktop (tested on Cinnamon and Weston); light, dark or as-the-system theme (read from the desktop's
   settings portal, and followed when it changes) and twelve colours, which also colour the icon in the windows.
 - **The chat as on Windows:** answers streamed from Ollama and rendered as Markdown, code blocks with their own Copy
   button, Reason (with the reasoning folded above the answer, also for models that write it between `<think>` tags),
@@ -24,8 +30,8 @@ The first version for Linux, with the features of Citadel 1.4.0 for Windows.
 - **Ollama on another computer** through an SSH tunnel made with the system's `ssh`, which ends with Citadel.
 - **Conversations in the same JSON format** as the Windows and macOS versions, in `~/.local/share/citadel`; settings and
   rules in `~/.config/citadel`.
-- **Updates:** Citadel's own package with the author's ECDSA signature, checked before and right before
-  `pkexec apt-get install`; the text being typed and the open conversation come back after the restart.
+- **Updates:** Citadel's own package with the author's ECDSA signature, checked after the download and
+  again right before `pkexec apt-get install`; the text being typed and the open conversation come back after the restart.
 - A Debian package, a manual page, user guides in Word and PDF, and the interface, READMEs and guides in English, Spanish
   and Japanese.
 - Not carried over, because Linux does it otherwise: the setup program and the MSI (the Debian package replaces them),

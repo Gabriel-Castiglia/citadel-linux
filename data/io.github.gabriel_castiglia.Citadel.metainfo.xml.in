@@ -23,12 +23,13 @@
     書かれるそばから Markdown で表示され、推論モード、テキスト ファイルの添付、全会話の検索、Markdown への
     エクスポートが使えます。</p>
     <p>Memories are short Markdown files the app writes and checks on disk (/save) and loads into
-    a conversation (/mem). English, Spanish and Japanese; light and dark themes and twelve colours.</p>
+    a conversation (/mem). English, Spanish and Japanese; a light, dark or as-the-system theme and twelve
+    colours.</p>
     <p xml:lang="es">Las memorias son archivos Markdown cortos que la app escribe y comprueba en el disco
-    (/save) y carga en una conversación (/mem). Inglés, español y japonés; temas claro y oscuro y doce
-    colores.</p>
+    (/save) y carga en una conversación (/mem). Inglés, español y japonés; tema claro, oscuro o como el
+    sistema, y doce colores.</p>
     <p xml:lang="ja">メモリはアプリが書き込んでディスク上で確認する短い Markdown ファイルで (/save)、会話に
-    読み込めます (/mem)。英語・スペイン語・日本語。ライトとダークのテーマと 12 色。</p>
+    読み込めます (/mem)。英語・スペイン語・日本語。ライト・ダーク・システムに合わせるテーマと 12 色。</p>
   </description>
   <launchable type="desktop-id">io.github.gabriel_castiglia.Citadel.desktop</launchable>
   <developer id="io.github.gabriel_castiglia">
@@ -48,6 +49,18 @@
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="@VERSION@" date="@DATE@">
+      <description>
+        <p>Documentation: user guides with their subheadings and numbered lists, screenshots that
+        always show a connected Ollama and a well-written memory, and the manual page completed.</p>
+      </description>
+    </release>
+    <release version="1.4.1" date="2026-11-30">
+      <description>
+        <p>Deleting a memory now writes the memory index with LF line ends, as saving a memory
+        does, also when the index was edited by hand with Windows line ends.</p>
+      </description>
+    </release>
+    <release version="1.4.0" date="2026-11-30">
       <description>
         <p>The first version for Linux, with the features of the Windows version: GTK 4 on Wayland
         and X11, Ollama here or through SSH, memories, search, export to Markdown, updates checked

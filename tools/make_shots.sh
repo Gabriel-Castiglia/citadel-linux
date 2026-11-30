@@ -2,8 +2,8 @@
 # Citadel -- the screenshots of the READMEs and the guides, taken on a virtual screen (Xvfb), so no
 # window opens on the desktop. Each one is drawn by Citadel itself (--shot) from the demonstration
 # conversations and memories of tools/make_demo.py, in a throw-away folder: nothing of the
-# computer it runs on. Ollama must be running with a model: the status line is the real one, and
-# the memory preview asks the model for a real draft.
+# computer it runs on. Ollama is not needed: the status line and the memory preview come from the
+# shot.json that make_demo.py writes, so every run draws the same pictures.
 # Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
 # SPDX-License-Identifier: GPL-2.0-only
 #

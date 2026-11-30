@@ -86,8 +86,12 @@ v_str = re.search(r'#define CITADEL_VERSION_STR\s+"([\d.]+)"', vh).group(1)
 if v_num != v_str:
     fail(f"version.h disagrees with itself: numbers {v_num}, string {v_str}")
 for f in [p for p in files if p.name not in VERSION_EXEMPT and p.suffix in {".c", ".h", ".in", ".desktop", ".sh"}]:
-    # three numbers with points, but not an address such as 127.0.0.1
-    if re.search(r'(?<![\d.])\d+\.\d+\.\d+(?!\.?\d)', f.read_text(encoding="utf-8")):
+    # three numbers with points, but not an address such as 127.0.0.1; the past releases of the
+    # AppStream data are history (the current one is @VERSION@)
+    text = f.read_text(encoding="utf-8")
+    if f.name.endswith(".metainfo.xml.in"):
+        text = re.sub(r'<release version="[\d.]+" date="[\d-]+">', "", text)
+    if re.search(r'(?<![\d.])\d+\.\d+\.\d+(?!\.?\d)', text):
         fail(f"{f.relative_to(ROOT)}: a version written by hand (it belongs in src/version.h)")
 
 # string table completeness

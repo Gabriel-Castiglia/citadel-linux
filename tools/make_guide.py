@@ -15,10 +15,13 @@ cannot say different things. The screenshots in docs/images are drawn by the pro
 colours from the light theme and the default accent in src/theme.c, so the guide looks like the
 program.
 
-Each guide is a cover, a table of contents and numbered sections. The contents list the page
-of each section through PAGEREF fields pointing at bookmarks on the headings, so LibreOffice and
-Word fill in the numbers themselves; the headings use the Heading 1 style, so the PDF carries
-them as bookmarks.
+Each guide is a cover, a table of contents and numbered sections (## in the README) with their
+numbered subsections (###). The contents list the page of each through PAGEREF fields pointing
+at bookmarks on the headings, so LibreOffice and Word fill in the numbers themselves; the
+headings use the Heading 1 and Heading 2 styles, so the PDF carries them as bookmarks. Numbered
+lists (1. ...) keep the README's numbers, and what is written indented under an item stays
+indented under it; HTML lines (the pictures' <p> and the end comment) are left out, while an
+autolink such as <https://...> is text.
 """
 
 import re
@@ -103,6 +106,10 @@ _IMG = re.compile(r'<img src="docs/images/([^"]+)" width="(\d+)" alt="([^"]*)">'
 _LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 _AUTO = re.compile(r"<(https?://[^>]+)>")
 _ITALIC = re.compile(r"(?<![*\w])\*([^*\s][^*]*?)\*(?![*\w])")
+_NUMBERED = re.compile(r"(\d+)\. (.*)")
+# a line of HTML, which the guide leaves out: a tag that opens or closes (<p ...>, </p>, <img ...>)
+# or a comment; an autolink such as <https://...> is not one (a ":" follows its name)
+_HTML = re.compile(r"\s*(<!--|</?[A-Za-z][A-Za-z0-9]*(?=[\s>/]|$))")
 
 
 def inline(text: str) -> str:
@@ -132,27 +139,33 @@ def table_widths(cols: int) -> list:
 
 
 def readme_blocks(g: dict) -> list:
-    """The user part of a README as blocks: ("h1", text), ("p", text), ("b", text),
-    ("code", text), ("note", text), ("table", widths, header, rows), ("img", file, caption,
-    width in cm)."""
+    """The user part of a README as blocks: ("h1", text), ("h2", text), ("p", text, indented),
+    ("b", text), ("n", number, text), ("code", text, indented), ("note", text),
+    ("table", widths, header, rows), ("img", file, caption, width in cm). "Indented" is a
+    paragraph or a command written under an item of a numbered list."""
     lines = (ROOT / g["readme"]).read_text(encoding="utf-8").split("\n")
     start = next(i for i, l in enumerate(lines) if l.startswith("Gabriel Castiglia ·")) + 1
     stop = lines.index(END)
     blocks, para, i = [("h1", g["intro"])], [], start
+    in_list = False                           # after an item of a numbered list, until a heading
+    para_indented = [False]                   # the paragraph being gathered is written indented
 
     def flush():
         if para:
-            blocks.append(("p", inline(join_lines(para))))
+            blocks.append(("p", inline(join_lines(para)), in_list and para_indented[0]))
             para.clear()
 
     while i < stop:
         line = lines[i]
         m = _IMG.search(line)
+        num = _NUMBERED.match(line)
         if not line.strip():
             flush()
-        elif line.startswith("## "):
+        elif line.startswith("## ") or line.startswith("### "):
             flush()
-            blocks.append(("h1", line[3:].strip()))
+            level = "h1" if line.startswith("## ") else "h2"
+            blocks.append((level, line.lstrip("#").strip()))
+            in_list = False
         elif m:
             flush()
             blocks.append(("img", m.group(1), m.group(3), min(14.0, int(m.group(2)) / 34)))
@@ -172,7 +185,7 @@ def readme_blocks(g: dict) -> list:
             while not lines[i].strip().startswith("```"):
                 code.append(lines[i][indent:])
                 i += 1
-            blocks.append(("code", "\n".join(code)))
+            blocks.append(("code", "\n".join(code), in_list and indent > 0))
         elif line.startswith("|"):
             flush()
             rows = []
@@ -190,7 +203,19 @@ def readme_blocks(g: dict) -> list:
                 i += 1
                 item.append(lines[i].strip())
             blocks.append(("b", inline(join_lines(item))))
-        elif not line.startswith("<"):
+        elif num:
+            flush()
+            item = [num.group(2).strip()]
+            while i + 1 < stop and lines[i + 1].startswith("  ") and lines[i + 1].strip() \
+                    and not lines[i + 1].strip().startswith("```"):
+                i += 1
+                item.append(lines[i].strip())
+            blocks.append(("n", num.group(1), inline(join_lines(item))))
+            in_list = True
+        elif not _HTML.match(line):
+            # an autolink (<https://...>) at the start of a line is text, not HTML
+            if not para:
+                para_indented[0] = line.startswith("  ")
             para.append(line.strip())
         i += 1
     flush()
@@ -352,7 +377,7 @@ def picture_frame(run, color: str) -> None:
 
 def style_headings(doc, g) -> None:
     f, e = g["font"], g["east"]
-    for name, size, before, after in (("Heading 1", 15, 18, 6),):
+    for name, size, before, after in (("Heading 1", 15, 18, 6), ("Heading 2", 12, 12, 4)):
         st = doc.styles[name]
         st.font.name = f
         st.font.size = Pt(size)
@@ -427,21 +452,23 @@ def cover(doc, g, lang) -> None:
 
 
 def contents(doc, g, heads) -> None:
-    """Page 2: the sections and their pages (PAGEREF fields to the bookmarks of the headings)."""
+    """Page 2: the sections and their subsections, with their pages (PAGEREF fields to the
+    bookmarks of the headings)."""
     f, e = g["font"], g["east"]
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(14)
     border(p, "bottom", PAL["border"], 6, 4)
     set_font(p.add_run(g["contents"]), f, e, 18, True, ACCENT)
-    for number, text, bm in heads:
+    for level, number, text, bm in heads:
         p = doc.add_paragraph()
         pf = p.paragraph_format
         pf.tab_stops.add_tab_stop(Cm(WIDTH), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
-        pf.tab_stops.add_tab_stop(Cm(1.0))
-        pf.space_before = Pt(6)
+        pf.tab_stops.add_tab_stop(Cm(1.0 if level == "h1" else 2.2))
+        pf.left_indent = Cm(0 if level == "h1" else 1.0)
+        pf.space_before = Pt(6 if level == "h1" else 0)
         pf.space_after = Pt(1)
         pf.line_spacing = 1.0
-        size, bold, color = 11, True, TEXT
+        size, bold, color = (11, True, TEXT) if level == "h1" else (10, False, TEXT)
         link = OxmlElement("w:hyperlink")
         link.set(qn("w:anchor"), bm)
         link.set(qn("w:history"), "1")
@@ -503,8 +530,16 @@ def build(lang: str, g: dict, blocks: list) -> Path:
     normal.paragraph_format.line_spacing = 1.2 if lang == "ja" else 1.15
     style_headings(doc, g)
 
-    # the numbers and bookmarks of the headings, needed by the contents before the body exists
-    heads = [(f"{n}.", b[1], f"s{n}") for n, b in enumerate((b for b in blocks if b[0] == "h1"), 1)]
+    # the numbers and bookmarks of the headings (2. for a section, 2.1 for its first subsection),
+    # needed by the contents before the body exists
+    heads, n, sub = [], 0, 0
+    for b in blocks:
+        if b[0] == "h1":
+            n, sub = n + 1, 0
+            heads.append(("h1", f"{n}.", b[1], f"s{n}"))
+        elif b[0] == "h2":
+            sub += 1
+            heads.append(("h2", f"{n}.{sub}", b[1], f"s{n}_{sub}"))
 
     cover(doc, g, lang)
     contents(doc, g, heads)
@@ -515,17 +550,30 @@ def build(lang: str, g: dict, blocks: list) -> Path:
         kind = b[0]
         # a paragraph that introduces a table, a picture or a command stays on its page
         glue = k + 1 < len(blocks) and blocks[k + 1][0] in ("table", "img", "code")
-        if kind == "h1":
-            number, text, bm = next(it)
-            p = doc.add_paragraph(style="Heading 1")
-            p.paragraph_format.page_break_before = number == "1."
-            border(p, "bottom", PAL["border"], 6, 3)
+        if kind in ("h1", "h2"):
+            _, number, text, bm = next(it)
+            p = doc.add_paragraph(style="Heading 1" if kind == "h1" else "Heading 2")
+            if kind == "h1":
+                p.paragraph_format.page_break_before = number == "1."
+                border(p, "bottom", PAL["border"], 6, 3)
             set_font(p.add_run(f"{number}\u2002{text}"), f, e)
             bookmark(p, bm)
         elif kind == "p":
             p = doc.add_paragraph()
             p.paragraph_format.keep_with_next = glue
+            if b[2]:
+                p.paragraph_format.left_indent = Cm(0.8)
             rich(p, b[1], g)
+        elif kind == "n":
+            # an item of a numbered list: its number hanging in the margin, as the bullets
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.8)
+            p.paragraph_format.first_line_indent = Cm(-0.8)
+            p.paragraph_format.tab_stops.add_tab_stop(Cm(0.8))
+            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.keep_with_next = glue
+            set_font(p.add_run(f"{b[1]}.\t"), f, e, bold=True, color=ACCENT)
+            rich(p, b[2], g)
         elif kind == "b":
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Cm(0.8)
@@ -536,7 +584,7 @@ def build(lang: str, g: dict, blocks: list) -> Path:
         elif kind == "code":
             # a text field of the program: the field colour, framed in the field border
             p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Cm(0.3)
+            p.paragraph_format.left_indent = Cm(1.1 if b[2] else 0.3)
             p.paragraph_format.right_indent = Cm(0.3)
             p.paragraph_format.line_spacing = 1.15
             shade(p._p, PAL["code"])

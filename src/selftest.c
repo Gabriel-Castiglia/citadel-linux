@@ -12,7 +12,7 @@
   answer, the encodings of attachments, conversations written and read back (also one written
   by the Windows version), the search, the Markdown export (against the expected file), the
   memory folder, what goes to the model, versions, releases and the author's signature.
-  --ollama adds the main features end to end against Ollama: the models, an answer with Reason
+  --ollama adds end-to-end checks of the main features against Ollama: the models, an answer with Reason
   off and on, Stop, /save and /mem. The exit code is the number of failures.
 **/
 
