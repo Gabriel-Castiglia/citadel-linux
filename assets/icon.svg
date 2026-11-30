@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Citadel: a castle with its keep and two towers, and a speech bubble for a pennant.
+       Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+       SPDX-License-Identifier: GPL-2.0-only -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#2A9D57"/>
+  <g stroke="#111" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+    <!-- walls -->
+    <path d="M226 800 V 560 H 258 V 524 H 298 V 560 H 330 V 524 H 370 V 560 H 402 V 800 Z" fill="#EEE8DA"/>
+    <path d="M622 800 V 560 H 654 V 524 H 694 V 560 H 726 V 524 H 766 V 560 H 798 V 800 Z" fill="#EEE8DA"/>
+    <!-- keep -->
+    <path d="M402 800 V 400 H 430 V 356 H 474 V 400 H 498 V 356 H 542 V 400 H 566 V 356 H 610 V 400 H 622 V 800 Z" fill="#EEE8DA"/>
+    <!-- flag pole and a speech-bubble pennant -->
+    <line x1="512" y1="356" x2="512" y2="196"/>
+    <path d="M512 204 H 664 Q 680 204 680 220 V 282 Q 680 298 664 298 H 582 L 548 326 L 552 298 H 512 Z" fill="#EEE8DA"/>
+  </g>
+  <g fill="#2A9D57"><circle cx="560" cy="251" r="12"/><circle cx="598" cy="251" r="12"/><circle cx="636" cy="251" r="12"/></g>
+  <path d="M470 800 V 700 a42 42 0 0 1 84 0 V 800 Z" fill="#111"/>
+  <rect x="494" y="470" width="36" height="72" rx="18" fill="#111"/>
+  <rect x="296" y="620" width="32" height="56" rx="16" fill="#111"/>
+  <rect x="696" y="620" width="32" height="56" rx="16" fill="#111"/>
+</svg>

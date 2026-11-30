@@ -1,0 +1,89 @@
+.\" Citadel manual page.
+.\" Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+.\" SPDX-License-Identifier: GPL-2.0-only
+.TH CITADEL 1 "@DATE@" "Citadel @VERSION@" "User Commands"
+.SH NAME
+citadel \- chat with local language models served by Ollama
+.SH SYNOPSIS
+.B citadel
+[\fB\-\-data\fR \fIDIR\fR] [\fB\-\-memory\-folder\fR \fIDIR\fR]
+.br
+.B citadel \-\-selftest\fR=\fILOG\fR [\fB\-\-ollama\fR [\fB\-\-model\fR=\fINAME\fR]]
+.br
+.B citadel \-\-help\fR | \fB\-\-version
+.SH DESCRIPTION
+Citadel opens its window: a chat with the language models that
+.BR ollama (1)
+runs on this computer, at 127.0.0.1:11434, or on another computer of the user's reached through
+an SSH tunnel. Answers are written as they arrive and rendered as Markdown. Conversations,
+rules, memories and settings are plain files in the user's folders; nothing is sent to a
+cloud service. Only one Citadel runs at a time: starting it again brings the open window to
+the front.
+.SH OPTIONS
+.TP
+.BR \-\-data " " \fIDIR\fR
+Keeps the settings, conversations, memories and log in
+.I DIR
+instead of the user's folders, to try Citadel with throw-away data. Such a Citadel does not take
+over the user's running one.
+.TP
+.BR \-\-memory\-folder " " \fIDIR\fR
+Uses
+.I DIR
+as the memory folder for this run, whatever the settings say.
+.TP
+.BR \-\-selftest = \fILOG
+Checks the texts, the conversations, the search, the Markdown export, the memories and the
+updates without a window, with throw-away data in a temporary folder, and writes the result to
+.IR LOG .
+The exit code is the number of failures.
+.B \-\-ollama
+adds the main features end to end against Ollama (the models, an answer with Reason off and on,
+Stop, /save and /mem), with the model given by
+.BR \-\-model = \fINAME
+or the first one Ollama lists.
+.TP
+.BR \-\-shot = \fIFILE.png
+Draws a window into a picture and exits, without writing the settings; with
+.BR \-\-window = main|settings|about|save|update ,
+.BR \-\-tab = 0..3 ,
+.BR \-\-lang = en|es|ja ,
+.BR \-\-theme = system|light|dark ,
+.BR \-\-accent = \fINAME ,
+.BR \-\-size = \fIW\fBx\fIH
+and
+.BR \-\-search = \fITEXT .
+The paths inside the folder of
+.B \-\-data
+are shown as the default ones.
+.TP
+.B \-\-version
+Prints the version.
+.TP
+.B \-\-help
+Prints a short help.
+.SH FILES
+.TP
+.I ~/.config/citadel/settings.ini
+The preferences; deleting it while Citadel is closed resets them.
+.TP
+.I ~/.config/citadel/rules.md
+The rules sent at the start of every request.
+.TP
+.I ~/.local/share/citadel/conversations/
+One JSON file per conversation, in the same format as the Windows and Mac versions.
+.TP
+.I ~/.local/share/citadel/memories/
+The default memory folder, with its
+.IR _index.md .
+.TP
+.I ~/.local/state/citadel/citadel.log
+What went wrong, if anything; past 512 KB it becomes
+.IR citadel.old.log .
+.SH SEE ALSO
+.BR ollama (1),
+.BR ssh (1).
+The user guides in
+.IR /usr/share/doc/citadel .
+.SH AUTHOR
+Gabriel Castiglia. Free software under the GNU General Public License, version 2 only.

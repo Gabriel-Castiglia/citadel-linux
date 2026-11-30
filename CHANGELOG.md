@@ -1,0 +1,28 @@
+# Changelog
+
+**English** · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
+
+## 1.4.0 — 2026-11-30
+
+The first version for Linux, with the features of Citadel 1.4.0 for Windows.
+
+- **GTK 4**, on Wayland and on X11, under any desktop; light, dark or as-the-system theme (read from the desktop's
+  settings portal, and followed when it changes) and twelve colours, which also colour the icon in the windows.
+- **The chat as on Windows:** answers streamed from Ollama and rendered as Markdown, code blocks with their own Copy
+  button, Reason (with the reasoning folded above the answer, also for models that write it between `<think>` tags),
+  Stop (Esc), text attachments read in their own encoding, and the model list with the models that cannot reason
+  marked.
+- **Memories:** `/save` drafts a memory that is reviewed before the app writes it and reads it back from the disk;
+  `/mem` loads one into the conversation; Settings lists, opens and deletes them.
+- **Search** in every conversation, ignoring case, accents and line breaks, with the words around each match;
+  **export to Markdown**, the same file as on Windows.
+- **Ollama on another computer** through an SSH tunnel made with the system's `ssh`, which ends with Citadel.
+- **Conversations in the same JSON format** as the Windows and macOS versions, in `~/.local/share/citadel`; settings and
+  rules in `~/.config/citadel`.
+- **Updates:** Citadel's own package with the author's ECDSA signature, checked before and right before
+  `pkexec apt-get install`; the text being typed and the open conversation come back after the restart.
+- A Debian package, a manual page, user guides in Word and PDF, and the interface, READMEs and guides in English, Spanish
+  and Japanese.
+- Not carried over, because Linux does it otherwise: the setup program and the MSI (the Debian package replaces them),
+  the position of the window (Wayland does not let a window choose it; the size and the maximized state are kept), and
+  the coloured icon on the task bar (the desktop takes it from the menu entry).

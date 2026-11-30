@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Citadel: the AppStream data shown by software centres.
+     Copyright (C) 2026 Gabriel Castiglia. SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.gabriel_castiglia.Citadel</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-only</project_license>
+  <name>Citadel</name>
+  <summary>Chat with local language models served by Ollama</summary>
+  <summary xml:lang="es">Chat con modelos de lenguaje locales servidos por Ollama</summary>
+  <summary xml:lang="ja">Ollama が提供するローカル言語モデルとチャット</summary>
+  <description>
+    <p>Citadel is a chat window for the language models that Ollama runs on this computer, or on
+    another computer of yours through SSH. Nothing you write goes to a cloud service. Answers
+    appear as they are written, rendered as Markdown, with an optional Reason mode, text files
+    as attachments, a search in every conversation and export to Markdown.</p>
+    <p xml:lang="es">Citadel es una ventana de chat para los modelos de lenguaje que Ollama ejecuta en
+    esta computadora, o en otra tuya por SSH. Nada de lo que escribes va a un servicio en la nube.
+    Las respuestas aparecen a medida que se escriben, en Markdown, con un modo Razonar opcional,
+    archivos de texto adjuntos, búsqueda en todas las conversaciones y exportación a Markdown.</p>
+    <p xml:lang="ja">Citadel は、Ollama がこのコンピューター (または SSH 経由で別のコンピューター) で実行する
+    言語モデルとチャットするためのウィンドウです。入力した内容がクラウドに送られることはありません。回答は
+    書かれるそばから Markdown で表示され、推論モード、テキスト ファイルの添付、全会話の検索、Markdown への
+    エクスポートが使えます。</p>
+    <p>Memories are short Markdown files the app writes and checks on disk (/save) and loads into
+    a conversation (/mem). English, Spanish and Japanese; light and dark themes and twelve colours.</p>
+    <p xml:lang="es">Las memorias son archivos Markdown cortos que la app escribe y comprueba en el disco
+    (/save) y carga en una conversación (/mem). Inglés, español y japonés; temas claro y oscuro y doce
+    colores.</p>
+    <p xml:lang="ja">メモリはアプリが書き込んでディスク上で確認する短い Markdown ファイルで (/save)、会話に
+    読み込めます (/mem)。英語・スペイン語・日本語。ライトとダークのテーマと 12 色。</p>
+  </description>
+  <launchable type="desktop-id">io.github.gabriel_castiglia.Citadel.desktop</launchable>
+  <developer id="io.github.gabriel_castiglia">
+    <name>Gabriel Castiglia</name>
+  </developer>
+  <url type="homepage">https://github.com/Gabriel-Castiglia/citadel-linux</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A conversation with a memory loaded, a code answer and a reasoned answer</caption>
+      <image>https://raw.githubusercontent.com/Gabriel-Castiglia/citadel-linux/main/docs/images/chat_en.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The dark theme</caption>
+      <image>https://raw.githubusercontent.com/Gabriel-Castiglia/citadel-linux/main/docs/images/chat_dark_en.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@">
+      <description>
+        <p>The first version for Linux, with the features of the Windows version: GTK 4 on Wayland
+        and X11, Ollama here or through SSH, memories, search, export to Markdown, updates checked
+        by signature, a Debian package and user guides in English, Spanish and Japanese.</p>
+      </description>
+    </release>
+  </releases>
+</component>

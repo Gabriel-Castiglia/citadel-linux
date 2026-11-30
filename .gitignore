@@ -1,0 +1,6 @@
+# Citadel -- what the build makes.
+# Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+# SPDX-License-Identifier: GPL-2.0-only
+build/
+out/
+src/icon_svg.h

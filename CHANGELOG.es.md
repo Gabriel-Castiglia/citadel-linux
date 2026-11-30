@@ -1,0 +1,28 @@
+# Historial de cambios
+
+[English](CHANGELOG.md) · **Español** · [日本語](CHANGELOG.ja.md)
+
+## 1.4.0 — 2026-11-30
+
+La primera versión para Linux, con las funciones de Citadel 1.4.0 para Windows.
+
+- **GTK 4**, en Wayland y en X11, con cualquier escritorio; tema claro, oscuro o como el sistema (leído del portal de
+  ajustes del escritorio, y seguido cuando cambia) y doce colores, que también colorean el ícono en las ventanas.
+- **El chat como en Windows:** respuestas en streaming desde Ollama en Markdown, bloques de código con su propio botón
+  Copiar, Razonar (con el razonamiento plegado sobre la respuesta, también para los modelos que lo escriben entre
+  etiquetas `<think>`), Detener (Esc), adjuntos de texto leídos en su propia codificación, y la lista de modelos con los
+  que no pueden razonar marcados.
+- **Memorias:** `/save` redacta una memoria que se revisa antes de que la app la escriba y la vuelva a leer del disco;
+  `/mem` carga una en la conversación; Ajustes las lista, las abre y las elimina.
+- **Búsqueda** en todas las conversaciones, sin distinguir mayúsculas, tildes ni saltos de línea, con las palabras
+  alrededor de cada coincidencia; **exportación a Markdown**, el mismo archivo que en Windows.
+- **Ollama en otra computadora** por un túnel SSH hecho con el `ssh` del sistema, que termina con Citadel.
+- **Conversaciones en el mismo formato JSON** que las versiones para Windows y macOS, en `~/.local/share/citadel`;
+  ajustes y reglas en `~/.config/citadel`.
+- **Actualizaciones:** el paquete propio de Citadel con la firma ECDSA del autor, comprobada antes y justo antes de
+  `pkexec apt-get install`; el texto que se estaba escribiendo y la conversación abierta vuelven tras reiniciar.
+- Paquete Debian, página de manual, guías de usuario en Word y PDF, y la interfaz, los README y las guías en inglés,
+  español y japonés.
+- No se trajo, porque Linux lo hace de otra manera: el programa de instalación y el MSI (los reemplaza el paquete
+  Debian), la posición de la ventana (Wayland no deja que una ventana la elija; se guardan el tamaño y si estaba
+  maximizada) y el ícono coloreado en la barra de tareas (el escritorio lo toma de la entrada del menú).
