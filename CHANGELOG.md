@@ -2,6 +2,11 @@
 
 **English** · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
+## 1.4.1 — 2026-11-30
+
+- Deleting a memory left the Windows line ends of a memory index edited by hand; it is now written with LF line
+  ends, as saving a memory writes it.
+
 ## 1.4.0 — 2026-11-30
 
 The first version for Linux, with the features of Citadel 1.4.0 for Windows.

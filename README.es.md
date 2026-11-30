@@ -7,7 +7,7 @@
 
 <p align="center"><img src="docs/images/chat_dark_es.png" width="560" alt="Una conversación en Citadel, tema oscuro"></p>
 
-Gabriel Castiglia · versión 1.4.0 · GPL-2.0-only
+Gabriel Castiglia · versión 1.4.1 · GPL-2.0-only
 
 > **Linux de 64 bits con GTK 4.12 o posterior**: Debian 13, Ubuntu 24.04, Linux Mint 22 o más nuevos. Cualquier
 > escritorio, en Wayland y en X11. [Ollama](https://ollama.com) ejecuta los modelos.
@@ -65,7 +65,7 @@ pides, una de tus memorias guardadas.
    software de tu escritorio, o:
 
    ```sh
-   sudo apt install ./citadel_1.4.0_amd64.deb
+   sudo apt install ./citadel_1.4.1_amd64.deb
    ```
 
    Citadel aparece en el menú de aplicaciones (Accesorios) y como el comando `citadel`. Arranca en el idioma del

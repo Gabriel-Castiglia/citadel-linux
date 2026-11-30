@@ -7,7 +7,7 @@
 
 <p align="center"><img src="docs/images/chat_dark_en.png" width="560" alt="A conversation in Citadel, dark theme"></p>
 
-Gabriel Castiglia · version 1.4.0 · GPL-2.0-only
+Gabriel Castiglia · version 1.4.1 · GPL-2.0-only
 
 > **64-bit Linux with GTK 4.12 or later**: Debian 13, Ubuntu 24.04, Linux Mint 22 or newer. Any desktop, on Wayland
 > and on X11. [Ollama](https://ollama.com) runs the models.
@@ -62,7 +62,7 @@ your saved memories.
    installer of your desktop, or:
 
    ```sh
-   sudo apt install ./citadel_1.4.0_amd64.deb
+   sudo apt install ./citadel_1.4.1_amd64.deb
    ```
 
    Citadel appears in the applications menu (Accessories) and as the command `citadel`. It starts in the language of

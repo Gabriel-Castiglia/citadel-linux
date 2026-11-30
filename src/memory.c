@@ -329,7 +329,13 @@ static gboolean writeIndex(const char* file, const char* line, GError** error)
 			if (line && !found) g_string_append_printf(out, "%s\n", line);
 			found = TRUE;
 		}
-		else g_string_append_printf(out, "%s\n", lines[i]);
+		else
+		{
+			/* LF line ends, as a memory is saved, also in an index edited by hand with CRLF */
+			gsize len = strlen(lines[i]);
+			g_string_append_len(out, lines[i], len && lines[i][len - 1] == '\r' ? len - 1 : len);
+			g_string_append_c(out, '\n');
+		}
 		g_free(f);
 		g_free(l);
 	}

@@ -7,7 +7,7 @@
 
 <p align="center"><img src="docs/images/chat_dark_ja.png" width="560" alt="Citadel の会話 (ダーク テーマ)"></p>
 
-Gabriel Castiglia · バージョン 1.4.0 · GPL-2.0-only
+Gabriel Castiglia · バージョン 1.4.1 · GPL-2.0-only
 
 > **GTK 4.12 以降の 64 ビット Linux**: Debian 13、Ubuntu 24.04、Linux Mint 22 以降。デスクトップを問わず、Wayland でも
 > X11 でも動作します。モデルは [Ollama](https://ollama.com) が実行します。
@@ -59,7 +59,7 @@ Citadel はチャット ウィンドウであり、エージェントではあ�
    `citadel_<バージョン>_amd64.deb` を入手します。デスクトップのソフトウェア インストーラーで開くか、次のコマンドを実行します:
 
    ```sh
-   sudo apt install ./citadel_1.4.0_amd64.deb
+   sudo apt install ./citadel_1.4.1_amd64.deb
    ```
 
    Citadel はアプリケーション メニュー (アクセサリ) とコマンド `citadel` に現れます。デスクトップの言語がスペイン語か日本語なら

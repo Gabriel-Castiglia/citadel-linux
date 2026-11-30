@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · **Español** · [日本語](CHANGELOG.ja.md)
 
+## 1.4.1 — 2026-11-30
+
+- Borrar una memoria dejaba los fines de línea de Windows de un índice de memorias editado a mano; ahora se escribe
+  con fines de línea LF, igual que al guardar una memoria.
+
 ## 1.4.0 — 2026-11-30
 
 La primera versión para Linux, con las funciones de Citadel 1.4.0 para Windows.
