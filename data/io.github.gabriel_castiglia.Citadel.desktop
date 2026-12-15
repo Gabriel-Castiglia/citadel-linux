@@ -1,0 +1,21 @@
+# Citadel -- the entry of the applications menu.
+# Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+# SPDX-License-Identifier: GPL-2.0-only
+[Desktop Entry]
+Type=Application
+Name=Citadel
+GenericName=Local AI Chat
+GenericName[es]=Chat de IA local
+GenericName[ja]=ローカル AI チャット
+Comment=Chat with local language models served by Ollama
+Comment[es]=Chat con modelos de lenguaje locales servidos por Ollama
+Comment[ja]=Ollama が提供するローカル言語モデルとチャット
+Exec=citadel
+Icon=io.github.gabriel_castiglia.Citadel
+Terminal=false
+Categories=Utility;GTK;
+Keywords=chat;ai;llm;ollama;assistant;local;offline;
+Keywords[es]=chat;ia;llm;ollama;asistente;local;sin conexión;
+Keywords[ja]=チャット;AI;LLM;ollama;アシスタント;ローカル;オフライン;
+StartupNotify=true
+StartupWMClass=citadel
